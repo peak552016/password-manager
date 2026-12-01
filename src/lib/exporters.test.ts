@@ -38,6 +38,24 @@ describe('exporters', () => {
     expect(env.values.map((v: { key: string }) => v.key)).toEqual(['BASE', 'CLIENT_SECRET', 'Claim_API_baseUrl', 'Claim_API_clientId', 'Claim_API_clientSecret', 'bot_token'])
     expect(env.values[1].type).toBe('secret')
   })
+  it('Postman: one environment per SIT / UAT so same-name items do not collide', () => {
+    const files = toPostmanEnvironment(
+      [
+        e({ type: 'api', title: 'common-survey', environment: 'SIT', values: { clientId: 'a', clientSecret: 's1' } }),
+        e({ type: 'api', title: 'common-survey', environment: 'UAT', values: { clientId: 'b', clientSecret: 's2' } }),
+      ],
+      'Test',
+    )
+    expect(files.map((f) => f.name)).toEqual(['test-sit.postman_environment.json', 'test-uat.postman_environment.json'])
+    const [sit, uat] = files.map((f) => JSON.parse(f.text))
+    expect(sit.name).toBe('Test SIT')
+    expect(sit.values.map((v: { key: string }) => v.key)).toEqual(['common_survey_clientId', 'common_survey_clientSecret'])
+    expect(uat.values[0].value).toBe('b')
+  })
+  it('Postman: duplicate keys inside one environment get a suffix', () => {
+    const [f] = toPostmanEnvironment([e({ type: 'token', title: 'bot', values: { token: '1' } }), e({ type: 'token', title: 'bot', values: { token: '2' } })], 'x')
+    expect(JSON.parse(f.text).values.map((v: { key: string }) => v.key)).toEqual(['bot_token', 'bot_token_2'])
+  })
   it('plain CSV has a column per used field', () => {
     const [f] = toPlainCsv([e({ type: 'login', title: 'a', values: { username: 'u', password: 'p' }, fields: [{ label: 'PIN', value: '1', secret: true }] })], 'b')
     expect(f.text.replace('﻿', '').split('\r\n')[0]).toBe('type,title,collection,environment,access,username,password,knowledgeUrl,notes,PIN')

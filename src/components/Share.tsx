@@ -233,8 +233,22 @@ export function ShareExport({
     )
 
   const plainCount = mode === 'plain' ? chosen.filter((i) => [...formats].some((f) => !FORMATS.find((x) => x.id === f)!.accepts || FORMATS.find((x) => x.id === f)!.accepts!.includes(i.type))).length : 0
-  const canExport =
-    chosen.length > 0 && !busy && (mode === 'backup' ? master.length > 0 : password.length >= 8 && (mode === 'vault' || (formats.size > 0 && plainCount > 0)))
+  // say why the button is off instead of leaving a dead button
+  const blocked =
+    chosen.length === 0
+      ? 'ยังไม่ได้เลือกรายการ'
+      : mode === 'backup'
+        ? master.length === 0
+          ? 'ใส่ master password ก่อน'
+          : ''
+        : password.length < 8
+          ? `รหัสต้องยาวอย่างน้อย 8 ตัวอักษร (ตอนนี้ ${password.length} ตัว) กดปุ่มสุ่มเพื่อสร้างรหัสใหม่ได้`
+          : mode === 'plain' && formats.size === 0
+            ? 'เลือกรูปแบบไฟล์อย่างน้อย 1 อย่าง'
+            : mode === 'plain' && plainCount === 0
+              ? 'รายการที่เลือกไม่เข้ากับรูปแบบที่เลือก'
+              : ''
+  const canExport = !busy && !blocked
 
   return (
     <div className="pane-inner">
@@ -435,7 +449,8 @@ export function ShareExport({
           <button className="btn primary" disabled={!canExport} onClick={doExport}>
             {busy ? <Loader2 className="spin" /> : <Download />} {mode === 'backup' ? 'สำรอง' : 'ส่งออก'} {(mode === 'plain' ? plainCount : chosen.length) || ''} รายการ
           </button>
-          {mode === 'plain' && plainCount < selected.size && (
+          {blocked && <p className="hint error">{blocked}</p>}
+          {!blocked && mode === 'plain' && plainCount < selected.size && (
             <p className="hint">บางรายการไม่เข้ากับรูปแบบที่เลือก (DBeaver ใช้ได้กับ Database, Postman ใช้ได้กับ .env / API / Token)</p>
           )}
         </div>

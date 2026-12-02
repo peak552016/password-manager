@@ -75,10 +75,31 @@ export function toDbeaver(entries: Entry[], base: string): ExportFile[] {
 
 const varName = (s: string) => s.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')
 
+/**
+ * Postman environments. Postman switches SIT / UAT / … by environment, so when
+ * the chosen entries span several environments we write one file per
+ * environment (same variable names in each) instead of colliding keys.
+ */
 export function toPostmanEnvironment(entries: Entry[], name: string): ExportFile[] {
+  const byEnv = new Map<string, Entry[]>()
+  for (const e of entries) byEnv.set(e.environment ?? '', [...(byEnv.get(e.environment ?? '') ?? []), e])
+  const files: ExportFile[] = []
+  for (const [env, list] of byEnv) {
+    // always name the environment, so the file says which SIT / UAT it holds
+    const envName = env ? `${name || 'Vault'} - ${env}` : name
+    const f = postmanFile(list, envName)
+    if (f) files.push(f)
+  }
+  return files
+}
+
+function postmanFile(entries: Entry[], name: string): ExportFile | null {
   const values: { key: string; value: string; type: 'default' | 'secret'; enabled: true }[] = []
   const add = (key: string, value: string | undefined, secret = true) => {
-    if (value) values.push({ key, value, type: secret ? 'secret' : 'default', enabled: true })
+    if (!value) return
+    let k = key
+    for (let n = 2; values.some((v) => v.key === k); n++) k = `${key}_${n}`
+    values.push({ key: k, value, type: secret ? 'secret' : 'default', enabled: true })
   }
   for (const e of entries) {
     const p = varName(e.title)
@@ -90,15 +111,13 @@ export function toPostmanEnvironment(entries: Entry[], name: string): ExportFile
       add(`${p}_clientSecret`, e.values.clientSecret)
     } else if (e.type === 'token') add(`${p}_token`, e.values.token)
   }
-  if (!values.length) return []
-  return [
-    {
-      name: `${fileSlug(name) || 'vault'}.postman_environment.json`,
-      mime: 'application/json',
-      note: `${values.length} ตัวแปร · Postman → Import → เลือกไฟล์นี้`,
-      text: JSON.stringify({ name: name || 'Vault export', values, _postman_variable_scope: 'environment' }, null, 2),
-    },
-  ]
+  if (!values.length) return null
+  return {
+    name: `${fileSlug(name) || 'vault'}.postman_environment.json`,
+    mime: 'application/json',
+    note: `${name ? `${name} · ` : ''}${values.length} ตัวแปร · Postman → Import → เลือกไฟล์นี้`,
+    text: JSON.stringify({ name: name || 'Vault export', values, _postman_variable_scope: 'environment' }, null, 2),
+  }
 }
 
 export function toPlainCsv(entries: Entry[], base: string): ExportFile[] {

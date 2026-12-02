@@ -48,9 +48,14 @@ describe('exporters', () => {
     )
     expect(files.map((f) => f.name)).toEqual(['test-sit.postman_environment.json', 'test-uat.postman_environment.json'])
     const [sit, uat] = files.map((f) => JSON.parse(f.text))
-    expect(sit.name).toBe('Test SIT')
+    expect(sit.name).toBe('Test - SIT')
     expect(sit.values.map((v: { key: string }) => v.key)).toEqual(['common_survey_clientId', 'common_survey_clientSecret'])
     expect(uat.values[0].value).toBe('b')
+  })
+  it('Postman: a single environment is still named in the file', () => {
+    const [f] = toPostmanEnvironment([e({ type: 'api', title: 'Superapp', environment: 'UAT', values: { clientId: 'a' } })], '')
+    expect(f.name).toBe('vault-uat.postman_environment.json')
+    expect(JSON.parse(f.text).name).toBe('Vault - UAT')
   })
   it('Postman: duplicate keys inside one environment get a suffix', () => {
     const [f] = toPostmanEnvironment([e({ type: 'token', title: 'bot', values: { token: '1' } }), e({ type: 'token', title: 'bot', values: { token: '2' } })], 'x')

@@ -83,10 +83,10 @@ const varName = (s: string) => s.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g
 export function toPostmanEnvironment(entries: Entry[], name: string): ExportFile[] {
   const byEnv = new Map<string, Entry[]>()
   for (const e of entries) byEnv.set(e.environment ?? '', [...(byEnv.get(e.environment ?? '') ?? []), e])
-  const split = byEnv.size > 1
   const files: ExportFile[] = []
   for (const [env, list] of byEnv) {
-    const envName = split && env ? `${name || 'Vault'} ${env}` : name
+    // always name the environment, so the file says which SIT / UAT it holds
+    const envName = env ? `${name || 'Vault'} - ${env}` : name
     const f = postmanFile(list, envName)
     if (f) files.push(f)
   }
@@ -115,7 +115,7 @@ function postmanFile(entries: Entry[], name: string): ExportFile | null {
   return {
     name: `${fileSlug(name) || 'vault'}.postman_environment.json`,
     mime: 'application/json',
-    note: `${values.length} ตัวแปร · Postman → Import → เลือกไฟล์นี้`,
+    note: `${name ? `${name} · ` : ''}${values.length} ตัวแปร · Postman → Import → เลือกไฟล์นี้`,
     text: JSON.stringify({ name: name || 'Vault export', values, _postman_variable_scope: 'environment' }, null, 2),
   }
 }

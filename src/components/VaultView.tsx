@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { ChevronRight, Download, Eye, EyeOff, FolderCog, Folder, FolderOpen, Layers, Lock, Plus, Search, Settings as SettingsIcon, Share2, ShieldCheck, Star } from 'lucide-react'
+import { ChevronRight, Download, KeyRound, Eye, EyeOff, FolderCog, Folder, FolderOpen, Layers, Lock, Plus, Search, Settings as SettingsIcon, Share2, ShieldCheck, Star } from 'lucide-react'
 import { deleteEntry, listEntries, saveEntry, type DecryptedItem, type Entry, type Session } from '../lib/vault'
 import { TYPES, typeOf } from '../lib/types'
 import { ENVIRONMENTS } from '../lib/env'
@@ -16,6 +16,7 @@ import { PIN_MAX_TRIES } from '../lib/pin'
 import { PinPane } from './PinPane'
 import type { EnvVarSet } from './ItemDetail'
 import { useToast } from '../lib/useToast'
+import { matchItem } from '../lib/search'
 import { dbEngine } from '../lib/format'
 import { parseEnvContent } from '../lib/importers'
 import { ThemeCycle, ThemeSwitch } from './ThemeSwitch'
@@ -118,25 +119,21 @@ export function VaultView({ session, onLock }: { session: Session; onLock: () =>
     return c
   }, [items])
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return (items ?? [])
+  /** items found only through a hidden value → label of that field (never the value) */
+  const { filtered, secretHits } = useMemo(() => {
+    const hits = new Map<string, string>()
+    const list = (items ?? [])
       // searching always looks through every หมวด
-      .filter((i) => q || collFilter === null || i.collection === collFilter)
+      .filter((i) => query.trim() || collFilter === null || i.collection === collFilter)
       .filter((i) => typeFilter === 'all' || (typeFilter === 'fav' ? i.favorite : i.type === typeFilter))
       .filter((i) => !envFilter || i.environment === envFilter)
       .filter((i) => {
-        if (!q) return true
-        // names and non-secret fields only
-        const t = typeOf(i.type)
-        const plain = t.fields
-          .filter((f) => f.kind === 'text' || f.kind === 'mono' || f.kind === 'url')
-          .map((f) => i.values[f.key] ?? '')
-        return [i.title, i.collection, i.environment, ...i.access, i.knowledgeUrl, i.notes, t.label, ...plain, ...i.fields.map((f) => f.label)].some((s) =>
-          s.toLowerCase().includes(q),
-        )
+        const m = matchItem(i, query)
+        if (m?.by === 'secret') hits.set(i.id, m.field)
+        return m !== null
       })
       .sort((a, b) => Number(b.favorite) - Number(a.favorite))
+    return { filtered: list, secretHits: hits }
   }, [items, query, typeFilter, envFilter, collFilter])
 
   // export and settings sit behind the PIN (asked once per unlock); import does not
@@ -153,7 +150,7 @@ export function VaultView({ session, onLock }: { session: Session; onLock: () =>
             {i.title || '(ไม่มีชื่อ)'}
             {i.favorite && <Star className="li-star" />}
           </strong>
-          <small>{kindLabel(i)}</small>
+          <SubLine item={i} hit={secretHits.get(i.id)} />
         </span>
         {i.environment && <EnvBadge env={i.environment} />}
       </button>
@@ -547,6 +544,7 @@ export function VaultView({ session, onLock }: { session: Session; onLock: () =>
                                           {i.title || '(ไม่มีชื่อ)'}
                                           {i.favorite && <Star className="li-star" />}
                                         </strong>
+                                        {secretHits.has(i.id) && <SecretHit field={secretHits.get(i.id)!} />}
                                       </span>
                                     </button>
                                   </li>
@@ -697,4 +695,18 @@ function envVarsFor(item: DecryptedItem, all: DecryptedItem[]): EnvVarSet[] {
     for (const x of pool.filter((x) => x.e.environment === env)) Object.assign(vars, x.vars)
     return { env, vars }
   })
+}
+
+/** list subtitle; when the item was found by a pasted secret, say which field (the value stays hidden) */
+function SubLine({ item, hit }: { item: DecryptedItem; hit?: string }) {
+  return hit ? <SecretHit field={hit} /> : <small>{kindLabel(item)}</small>
+}
+
+function SecretHit({ field }: { field: string }) {
+  return (
+    <small className="secret-hit">
+      <KeyRound />
+      ตรงกับ {field}
+    </small>
+  )
 }

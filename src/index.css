@@ -879,3 +879,5 @@ body.resizing .list li { animation: none; }
   50% { box-shadow: 0 10px 44px -4px color-mix(in srgb, var(--accent) 85%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) { .splash-enter { animation: none; } }
+.li-meta small.secret-hit { color: var(--accent); display: flex; align-items: center; gap: 4px; }
+.li-meta small.secret-hit svg { width: 12px; height: 12px; flex: none; }

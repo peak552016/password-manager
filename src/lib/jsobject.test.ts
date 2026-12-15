@@ -71,6 +71,11 @@ describe('importApiClients', () => {
     expect(importApiClients(parseJsObjects('{ X: { clientId: "a" } }'), 'keys-sit.js')[0].environment).toBe('SIT')
   })
 
+  it('maps a direct IP url to the fallback field', () => {
+    const [x] = importApiClients(parseJsObjects('{ X: { clientId: "a", baseUrl: "https://api.x", directIp: "https://10.0.0.5:8443" } }'))
+    expect(x.values).toMatchObject({ url: 'https://api.x', directUrl: 'https://10.0.0.5:8443' })
+  })
+
   it('finds nothing in unrelated objects', () => {
     expect(importApiClients(parseJsObjects('{ a: { b: 1 } }'))).toEqual([])
   })

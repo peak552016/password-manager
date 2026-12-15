@@ -106,6 +106,7 @@ function postmanFile(entries: Entry[], name: string): ExportFile | null {
     if (e.type === 'env') for (const [k, v] of Object.entries(parseEnvContent(e.values.content ?? ''))) add(k, v, /secret|token|key|pass/i.test(k))
     else if (e.type === 'api') {
       add(`${p}_baseUrl`, e.values.url, false)
+      add(`${p}_directUrl`, e.values.directUrl, false)
       add(`${p}_apiKey`, e.values.apiKey)
       add(`${p}_clientId`, e.values.clientId, false)
       add(`${p}_clientSecret`, e.values.clientSecret)

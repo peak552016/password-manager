@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { ChevronRight, Download, Eye, EyeOff, FolderCog, Folder, FolderOpen, Layers, Lock, Plus, Search, Settings as SettingsIcon, Share2, ShieldCheck, Star } from 'lucide-react'
 import { deleteEntry, listEntries, saveEntry, type DecryptedItem, type Entry, type Session } from '../lib/vault'
 import { TYPES, typeOf } from '../lib/types'
+import { linesMatch } from '../lib/contacts'
 import { ENVIRONMENTS } from '../lib/env'
 import { ItemEditor } from './ItemEditor'
 import { ItemDetail } from './ItemDetail'
@@ -131,8 +132,10 @@ export function VaultView({ session, onLock }: { session: Session; onLock: () =>
         // names and non-secret fields only
         const t = typeOf(i.type)
         const plain = t.fields
-          .filter((f) => f.kind === 'text' || f.kind === 'mono' || f.kind === 'url' || f.kind === 'multiline')
+          // contact lines are matched by linesMatch (API paths, never pasted headers)
+          .filter((f) => f.kind === 'text' || f.kind === 'mono' || f.kind === 'url' || (f.kind === 'multiline' && !(i.type === 'contact' && f.key === 'lines')))
           .map((f) => i.values[f.key] ?? '')
+        if (i.type === 'contact' && linesMatch(i.values.lines, q)) return true
         return [i.title, i.collection, i.environment, ...i.access, i.knowledgeUrl, i.notes, t.label, ...plain, ...i.fields.map((f) => f.label)].some((s) =>
           s.toLowerCase().includes(q),
         )

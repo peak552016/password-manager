@@ -882,7 +882,7 @@ body.resizing .list li { animation: none; }
 
 /* contacts */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { padding: 3px 10px; border-radius: 999px; font-size: 13px; background: color-mix(in srgb, #0d9488 14%, transparent); border: 1px solid color-mix(in srgb, #0d9488 35%, transparent); color: var(--text); }
+.chip { word-break: break-all; padding: 3px 10px; border-radius: 999px; font-size: 13px; background: color-mix(in srgb, #0d9488 14%, transparent); border: 1px solid color-mix(in srgb, #0d9488 35%, transparent); color: var(--text); }
 .contact-links { display: flex; flex-direction: column; gap: 6px; }
 .contact-link {
   display: flex; align-items: center; gap: 10px; width: 100%; max-width: 420px; text-align: left;
@@ -894,3 +894,4 @@ body.resizing .list li { animation: none; }
 .contact-link span { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .contact-link small { color: var(--muted); font-size: 12px; }
 .contact-link:hover { transform: translateX(2px); border-color: #0d9488; }
+.chip.mono { font-size: 12px; border-radius: 10px; }

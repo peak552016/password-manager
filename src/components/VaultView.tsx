@@ -112,6 +112,7 @@ export function VaultView({ session, onLock }: { session: Session; onLock: () =>
   }, [items])
 
   const collections = useMemo(() => collectionsOf(items ?? []), [items])
+  const names = useMemo(() => ({ contact: (items ?? []).filter((i) => i.type === 'contact').map((i) => i.title) }), [items])
   const collCounts = useMemo(() => {
     const c: Record<string, number> = {}
     for (const i of items ?? []) c[i.collection] = (c[i.collection] ?? 0) + 1
@@ -130,7 +131,7 @@ export function VaultView({ session, onLock }: { session: Session; onLock: () =>
         // names and non-secret fields only
         const t = typeOf(i.type)
         const plain = t.fields
-          .filter((f) => f.kind === 'text' || f.kind === 'mono' || f.kind === 'url')
+          .filter((f) => f.kind === 'text' || f.kind === 'mono' || f.kind === 'url' || f.kind === 'multiline')
           .map((f) => i.values[f.key] ?? '')
         return [i.title, i.collection, i.environment, ...i.access, i.knowledgeUrl, i.notes, t.label, ...plain, ...i.fields.map((f) => f.label)].some((s) =>
           s.toLowerCase().includes(q),
@@ -212,6 +213,7 @@ export function VaultView({ session, onLock }: { session: Session; onLock: () =>
           key={`new-${pane.type}`}
           type={pane.type}
           collections={collections}
+          names={names}
           defaultCollection={collFilter ?? ''}
           onSave={(e) => onSave(e)}
           onCancel={() => setPane({ kind: 'pick' })}
@@ -225,6 +227,7 @@ export function VaultView({ session, onLock }: { session: Session; onLock: () =>
           type={selected.type}
           initial={selected}
           collections={collections}
+          names={names}
           onSave={(e) => onSave(e, selected.id)}
           onCancel={() => setPane({ kind: 'detail', id: selected.id })}
         />
@@ -242,6 +245,8 @@ export function VaultView({ session, onLock }: { session: Session; onLock: () =>
           onToggleFavorite={() => toggleFavorite(selected)}
           onShare={() => guarded({ kind: 'share', ids: [selected.id] })}
           toast={setToast}
+          items={items ?? []}
+          onOpen={(id) => setPane({ kind: 'detail', id })}
         />
       )
       break
@@ -595,6 +600,7 @@ function EmptyPane({ total, hidden, onNew }: { total: number; hidden: boolean; o
 function kindLabel(i: DecryptedItem): string {
   const t = typeOf(i.type)
   const eng = i.type === 'database' ? dbEngine(i.values) : null
+  if (i.type === 'contact') return [t.label, i.values.team, i.values.role].filter(Boolean).join(' · ')
   return [eng?.label ?? t.label, i.collection, i.access.length ? `ต้องใช้ ${i.access.join('/')}` : ''].filter(Boolean).join(' · ')
 }
 

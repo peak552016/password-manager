@@ -1,4 +1,5 @@
 import {
+  Contact,
   Database,
   FileCode2,
   KeyRound,
@@ -33,6 +34,8 @@ export interface FieldDef {
   placeholder?: string
   /** show in list subtitle when set (first match wins) */
   subtitle?: boolean
+  /** suggest names of other items of this type while typing */
+  suggest?: string
 }
 
 export interface TypeDef {
@@ -44,6 +47,8 @@ export interface TypeDef {
   color: string
   /** show Environment + Link Knowledge */
   technical: boolean
+  /** hide Environment and "ต้องเชื่อมต่อก่อนใช้" (people, not systems) */
+  noEnv?: boolean
   fields: FieldDef[]
 }
 
@@ -145,6 +150,24 @@ export const TYPES: TypeDef[] = [
     fields: [
       { key: 'content', label: 'เนื้อหา (.env)', kind: 'secretBlock', placeholder: 'API_KEY=…\nDB_PASSWORD=…' },
       { key: 'project', label: 'ใช้กับโปรเจกต์', kind: 'text', subtitle: true },
+    ],
+  },
+  {
+    id: 'contact',
+    label: 'ผู้ติดต่อ',
+    Icon: Contact,
+    hint: 'ใครอยู่ทีมไหน ดูแลเส้นไหน ติดต่อผ่านใคร',
+    color: '#0d9488',
+    technical: false,
+    noEnv: true,
+    fields: [
+      { key: 'team', label: 'ทีม', kind: 'text', placeholder: 'เช่น ทีม Core Banking, Vendor ABC', subtitle: true },
+      { key: 'role', label: 'ตำแหน่ง / หน้าที่', kind: 'text', placeholder: 'เช่น Dev Lead, DBA, PM' },
+      { key: 'lines', label: 'ดูแลเส้น', kind: 'multiline', placeholder: 'บรรทัดละเส้น หรือคั่นด้วย , เช่น\neKYC\nSuperApp Payment' },
+      { key: 'via', label: 'ติดต่อผ่าน', kind: 'text', placeholder: 'ชื่อคนกลาง เช่น หัวหน้าทีม / PM', suggest: 'contact' },
+      { key: 'phone', label: 'เบอร์โทร', kind: 'mono' },
+      { key: 'email', label: 'อีเมล', kind: 'mono' },
+      { key: 'chat', label: 'LINE / Teams', kind: 'text' },
     ],
   },
   {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { contactsFor, findContact, reachedThrough, splitLines } from './contacts'
+import { apiPath, cleanLines, contactsFor, findContact, linesMatch, reachedThrough, splitLines } from './contacts'
 
 const c = (id: string, title: string, values: Record<string, string> = {}) => ({ id, type: 'contact', title, collection: '', values })
 const item = (id: string, title: string, collection = '', type = 'database') => ({ id, type, title, collection, values: {} })
@@ -35,5 +35,39 @@ describe('contacts', () => {
     expect(contactsFor(items, items[3]).map((i) => i.id)).toEqual(['a'])
     expect(contactsFor(items, items[4]).map((i) => i.id)).toEqual(['b'])
     expect(contactsFor(items, items[5])).toEqual([])
+  })
+})
+
+describe('API lines', () => {
+  const curl = `curl --location 'https://sit-gw.example.com/orders-api-sit/api/v1/order/quote/request?orderNo=A1&calDate=2026-12-15' \\
+--header 'client-id: fake-id-123' \\
+--header 'client-secret: fake-secret-456'`
+
+  it('keeps only the endpoint of a pasted cURL, never headers or query', () => {
+    const out = cleanLines(`eKYC\n${curl}`)
+    expect(out).toBe('eKYC\nhttps://sit-gw.example.com/orders-api-sit/api/v1/order/quote/request')
+    expect(out).not.toMatch(/client|fake-secret-456|orderNo/)
+  })
+
+  it('compares API paths across environments', () => {
+    expect(apiPath('https://uat-x.com/orders-api-uat/api/v1/order/quote?x=1')).toBe('/orders-api/api/v1/order/quote')
+    expect(apiPath('api/v1/policy')).toBe('/api/v1/policy')
+    expect(apiPath('quote')).toBeNull()
+  })
+
+  it('finds a contact by any part of the API, in any env', () => {
+    expect(linesMatch(curl, 'quote')).toBe(true)
+    expect(linesMatch(curl, '/api/v1/order/quote')).toBe(true)
+    expect(linesMatch(curl, 'https://uat-gw.example.com/orders-api-uat/api/v1/order/quote/request?orderNo=B2')).toBe(true)
+    expect(linesMatch(curl, 'client-secret')).toBe(false)
+    expect(linesMatch(curl, '/api/v1/invoice')).toBe(false)
+  })
+
+  it('links a cURL item to the contact looking after its API', () => {
+    const items: { id: string; type: string; title: string; collection: string; values: Record<string, string> }[] = [
+      { id: 'c', type: 'contact', title: 'Sut', collection: '', values: { lines: 'https://h/app-sit/api/v1/order' } },
+      { id: 'r', type: 'curl', title: 'calc', collection: '', values: { curl: "curl 'https://h2/app-uat/api/v1/order/quote/calculate'" } },
+    ]
+    expect(contactsFor(items, items[1]).map((i) => i.id)).toEqual(['c'])
   })
 })

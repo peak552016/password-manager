@@ -10,6 +10,7 @@ import {
   DEFAULT_KDF,
 } from './crypto'
 import * as db from './db'
+import { cleanLines } from './contacts'
 import type { AccountRecord, ItemRecord } from './db'
 
 export interface CustomField {
@@ -59,6 +60,8 @@ export function normalizeEntry(raw: Partial<Entry> & Record<string, unknown>): E
     // v1: flat login fields
     for (const k of ['username', 'password', 'url', 'apiKey', 'clientId', 'clientSecret']) if (str(raw[k])) values[k] = str(raw[k])
   }
+  // a cURL pasted into a contact's ดูแลเส้น keeps only its endpoint, not its headers / secrets
+  if (raw.type === 'contact' && values.lines) values.lines = cleanLines(values.lines)
   return {
     type: str(raw.type) || 'login',
     title: str(raw.title),

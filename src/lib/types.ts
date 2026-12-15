@@ -163,7 +163,7 @@ export const TYPES: TypeDef[] = [
     fields: [
       { key: 'team', label: 'ทีม', kind: 'text', placeholder: 'เช่น ทีม Core Banking, Vendor ABC', subtitle: true },
       { key: 'role', label: 'ตำแหน่ง / หน้าที่', kind: 'text', placeholder: 'เช่น Dev Lead, DBA, PM' },
-      { key: 'lines', label: 'ดูแลเส้น', kind: 'multiline', placeholder: 'บรรทัดละเส้น หรือคั่นด้วย , เช่น\neKYC\nSuperApp Payment' },
+      { key: 'lines', label: 'ดูแลเส้น', kind: 'multiline', placeholder: 'บรรทัดละเส้น เช่น\neKYC\nhttps://…/api/v1/orders\n(วาง cURL ได้ จะเก็บแค่ URL ของ API ไม่เก็บ header / secret)' },
       { key: 'via', label: 'ติดต่อผ่าน', kind: 'text', placeholder: 'ชื่อคนกลาง เช่น หัวหน้าทีม / PM', suggest: 'contact' },
       { key: 'phone', label: 'เบอร์โทร', kind: 'mono' },
       { key: 'email', label: 'อีเมล', kind: 'mono' },

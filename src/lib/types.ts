@@ -73,6 +73,7 @@ export const TYPES: TypeDef[] = [
       { key: 'clientId', label: 'Client ID', kind: 'mono', subtitle: true },
       { key: 'clientSecret', label: 'Client Secret', kind: 'secret' },
       { key: 'url', label: 'Endpoint / Base URL', kind: 'url', placeholder: 'https://api.example.com' },
+      { key: 'directUrl', label: 'ยิงตรง (IP) — สำรอง', kind: 'url', placeholder: 'ไม่บังคับ · เช่น https://10.20.30.40:8443 ใช้เมื่อยิงเส้นหลักไม่ได้' },
     ],
   },
   {

@@ -28,14 +28,14 @@ describe('exporters', () => {
     const [f] = toPostmanEnvironment(
       [
         e({ type: 'env', title: 'ekyc SIT', values: { content: 'BASE=https://x\nCLIENT_SECRET=s' } }),
-        e({ type: 'api', title: 'Claim API', values: { url: 'https://api', clientId: 'id', clientSecret: 'sec' } }),
+        e({ type: 'api', title: 'Claim API', values: { url: 'https://api', directUrl: 'https://10.0.0.5:8443', clientId: 'id', clientSecret: 'sec' } }),
         e({ type: 'token', title: 'bot', values: { token: 't' } }),
       ],
       'My env',
     )
     const env = JSON.parse(f.text)
     expect(env.name).toBe('My env')
-    expect(env.values.map((v: { key: string }) => v.key)).toEqual(['BASE', 'CLIENT_SECRET', 'Claim_API_baseUrl', 'Claim_API_clientId', 'Claim_API_clientSecret', 'bot_token'])
+    expect(env.values.map((v: { key: string }) => v.key)).toEqual(['BASE', 'CLIENT_SECRET', 'Claim_API_baseUrl', 'Claim_API_directUrl', 'Claim_API_clientId', 'Claim_API_clientSecret', 'bot_token'])
     expect(env.values[1].type).toBe('secret')
   })
   it('Postman: one environment per SIT / UAT so same-name items do not collide', () => {

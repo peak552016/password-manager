@@ -443,6 +443,10 @@ const API_FIELD: Record<string, string> = {
   endpoint: 'url',
   host: 'url',
   tokenurl: 'url',
+  directurl: 'directUrl',
+  directip: 'directUrl',
+  ip: 'directUrl',
+  ipurl: 'directUrl',
 }
 const TITLE_KEYS = ['name', 'title', 'appname', 'clientname', 'label']
 const ENV_KEYS = ['env', 'environment', 'stage']
